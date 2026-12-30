@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+
+# Dado real nunca entra no repositório: só os exemplos fictícios de dados/
+*.csv
+*.xls
+*.xlsx
+*.ofx
+!dados/*_exemplo.csv
