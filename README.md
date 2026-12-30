@@ -1,5 +1,7 @@
 # Conciliação de extratos com controles
 
+[![testes](https://github.com/guilhermejglm-cloud/Concilia-o_extratos/actions/workflows/testes.yml/badge.svg)](https://github.com/guilhermejglm-cloud/Concilia-o_extratos/actions/workflows/testes.yml)
+
 Demonstração em Python de conciliação bancária: cruza o extrato do banco
 com os lançamentos internos da empresa e separa o que casou do que precisa
 de revisão humana.
@@ -23,13 +25,17 @@ Este repositório **não é esse código** e não contém dado de cliente.
 mostrar a lógica e os controles:
 
 - **Regra determinística, sem "achismo":** casa somente valor exato
-  (comparado em centavos, nunca em float) e data a no máximo 3 dias.
+  (comparado em centavos, nunca em float) e data a no máximo 3 dias
+  corridos. Com mais de um candidato, vale o de data mais próxima.
+- **Valor duvidoso é recusado:** `1.500` pode ser mil e quinhentos ou um e
+  meio, então o programa para e diz em que linha está.
 - **Cada lançamento interno é usado uma única vez** — duplicidade não
   concilia duas vezes.
 - **O que não casa não é forçado:** vai para uma lista de pendências,
   para revisão humana. Automação boa sabe parar.
 - **Testes automatizados** cobrem a conversão de valores, a janela de
-  datas, valor divergente e duplicidade.
+  datas, valor divergente, duplicidade e arquivos com erro. Rodam sozinhos
+  no GitHub a cada envio.
 
 ## Como rodar
 
@@ -45,9 +51,15 @@ Saída com os dados fictícios de `dados/`:
 Conciliados: 5
 Pendentes no extrato (revisar): 2
 Pendentes internos (revisar): 1
+
+EXTRATO  2026-12-10     R$ 975,25  TED RECEBIDA CLIENTE C
+EXTRATO  2026-12-12    -R$ 600,00  PIX ENVIADO FREELANCER
+INTERNO  2026-12-15   R$ 1.800,00  Recebimento Cliente D (ainda nao caiu)
 ```
 
-Para usar seus arquivos (mesmo formato: `data,descricao,valor`):
+Para usar seus arquivos, siga o formato dos exemplos: colunas
+`data,descricao,valor`, separadas por vírgula, com data `AAAA-MM-DD`. O valor
+pode ser `1500.00` ou, entre aspas por causa da vírgula, `"1.500,00"`.
 
 ```bash
 python conciliacao.py meu_extrato.csv meus_lancamentos.csv
@@ -61,13 +73,21 @@ python -m unittest discover tests
 
 ## Arquitetura
 
-Um arquivo só, de propósito — fácil de ler, explicar e alterar:
+```text
+conciliacao.py            o programa
+dados/                    exemplos fictícios
+tests/                    testes automatizados
+.github/workflows/        roda os testes a cada envio
+```
+
+O programa é um arquivo só, de propósito — fácil de ler, explicar e alterar:
 
 | Função | O que faz |
 | --- | --- |
-| `ler_csv` | Lê o CSV e normaliza data e valor |
-| `para_centavos` | Converte `1.500,00` / `1500.00` para centavos inteiros |
+| `ler_csv` | Lê o CSV, confere as colunas e aponta a linha com erro |
+| `para_centavos` | Converte `1.500,00` / `1500.00` para centavos inteiros e recusa o resto |
 | `conciliar` | Aplica a regra de casamento e separa pendências |
+| `formatar_valor` | Escreve centavos como `R$ 1.500,00` |
 | `relatorio` | Monta o resumo para revisão humana |
 | `main` | Liga leitura, conciliação e relatório |
 
