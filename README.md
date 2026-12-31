@@ -1,46 +1,44 @@
-# Conciliação de extratos com controles
+# Bank reconciliation with controls
 
-[![testes](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml/badge.svg)](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml)
+**English** · [Português](README.pt-BR.md)
 
-Confere o extrato do banco com os lançamentos da empresa e separa o que
-casou do que precisa de revisão humana. Demonstração em Python, com dados
-fictícios.
+[![tests](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml/badge.svg)](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml)
 
-![Extrato do banco com 7 linhas e lançamentos da empresa com 6 linhas passam pela regra: mesmo valor em centavos e até 3 dias de diferença. 5 pares batem e 3 linhas vão para revisão.](docs/como-funciona.png)
+Checks a bank statement against a company's own records and separates what
+matched from what a person needs to review. Python demo with fictional data.
 
-## O caso real por trás
+![A bank statement with 7 lines and company records with 6 lines go through one rule: same amount in cents, up to 3 days apart. 5 pairs match and 3 lines go to review.](docs/how-it-works.png)
 
-Em uma consultoria financeira, a conferência de extratos era manual:
-abrir cada extrato, procurar o lançamento correspondente e marcar o que
-batia. Uma automação com IA passou a processar **30 extratos de uma vez,
-reduzindo o trabalho de 3 horas para 5 minutos**.
+## The real case behind it
 
-Este repositório **não é esse código** e não contém dado de cliente.
-É uma versão limpa e pequena, escrita do zero com dados fictícios, para
-mostrar a lógica e os controles:
+At a financial consulting firm, statements were checked by hand: open each
+one, find the matching record, tick it off. An AI-assisted automation came to
+process **30 statements at once, cutting the work from 3 hours to 5 minutes**.
 
-- **Regra determinística, sem "achismo":** casa somente valor exato
-  (comparado em centavos, nunca em float) e data a no máximo 3 dias
-  corridos. Com mais de um candidato, vale o de data mais próxima.
-- **Valor duvidoso é recusado:** `1.500` pode ser mil e quinhentos ou um e
-  meio, então o programa para e diz em que linha está.
-- **Cada lançamento interno é usado uma única vez** — duplicidade não
-  concilia duas vezes.
-- **O que não casa não é forçado:** vai para uma lista de pendências,
-  para revisão humana. Automação boa sabe parar.
-- **Testes automatizados** cobrem a conversão de valores, a janela de
-  datas, valor divergente, duplicidade e arquivos com erro. Rodam sozinhos
-  no GitHub a cada envio.
+This repository is **not that code** and holds no client data. It is a small,
+clean version written from scratch with fictional data, to show the logic and
+the controls:
 
-## Como rodar
+- **A fixed rule, no guessing.** It matches only the exact amount (compared in
+  cents, never as a float) within 3 calendar days. If several records qualify,
+  the closest date wins.
+- **Ambiguous amounts are refused.** `1.500` can mean one thousand five hundred
+  or one and a half, so the program stops and names the line.
+- **Each record is used once.** A duplicate cannot be matched twice.
+- **Leftovers are never forced.** They go to a list for human review.
+- **Automated tests** cover amount parsing, the date window, mismatched
+  amounts, duplicates and broken files. They run on GitHub at every push.
 
-Requer Python 3.10+. Sem dependências externas.
+## Run it
+
+Needs Python 3.10+ and nothing else.
 
 ```bash
 python conciliacao.py
 ```
 
-Saída com os dados fictícios de `dados/`:
+The program was built for Brazilian users, so its output, code names and sample
+files are in Portuguese. With the data in `dados/` it prints:
 
 ```text
 Conciliados: 5
@@ -52,59 +50,53 @@ EXTRATO  2026-12-12    -R$ 600,00  PIX ENVIADO FREELANCER
 INTERNO  2026-12-15   R$ 1.800,00  Recebimento Cliente D (ainda nao caiu)
 ```
 
-Para usar seus arquivos, siga o formato dos exemplos: colunas
-`data,descricao,valor`, separadas por vírgula, com data `AAAA-MM-DD`. O valor
-pode ser `1500.00` ou, entre aspas por causa da vírgula, `"1.500,00"`.
+In English: 5 pairs matched, 2 statement lines (`EXTRATO`) and 1 company record
+(`INTERNO`) still need review.
+
+To use your own files, keep the header `data,descricao,valor` (date,
+description, amount), separated by commas, with dates as `YYYY-MM-DD`. Amounts
+can be `1500.00` or, in quotes because of the comma, `"1.500,00"`.
 
 ```bash
-python conciliacao.py meu_extrato.csv meus_lancamentos.csv
+python conciliacao.py my_statement.csv my_records.csv
 ```
 
-## Testes
+## Tests
 
 ```bash
 python -m unittest discover tests
 ```
 
-## Arquitetura
+## Structure
 
 ```text
-conciliacao.py            o programa
-dados/                    exemplos fictícios
-tests/                    testes automatizados
-docs/                     imagem desta página
-.github/workflows/        roda os testes a cada envio
+conciliacao.py            the program
+dados/                    fictional samples
+tests/                    automated tests
+docs/                     images for these pages
+.github/workflows/        runs the tests at every push
 ```
 
-O programa é um arquivo só, de propósito — fácil de ler, explicar e alterar:
+The program is a single file on purpose: easy to read, explain and change.
 
-| Função | O que faz |
+| Function | What it does |
 | --- | --- |
-| `ler_csv` | Lê o CSV, confere as colunas e aponta a linha com erro |
-| `para_centavos` | Converte `1.500,00` / `1500.00` para centavos inteiros e recusa o resto |
-| `conciliar` | Aplica a regra de casamento e separa pendências |
-| `formatar_valor` | Escreve centavos como `R$ 1.500,00` |
-| `relatorio` | Monta o resumo para revisão humana |
-| `main` | Liga leitura, conciliação e relatório |
+| `ler_csv` | Reads the CSV, checks the columns and points to the line with an error |
+| `para_centavos` | Turns `1.500,00` or `1500.00` into whole cents and refuses anything else |
+| `conciliar` | Applies the matching rule and separates the leftovers |
+| `formatar_valor` | Writes cents as `R$ 1.500,00` |
+| `relatorio` | Builds the summary for human review |
+| `main` | Connects reading, matching and reporting |
 
-## English summary
+## Possible next steps
 
-A small, deterministic bank-reconciliation demo in Python.
-It matches statement lines to internal ledger entries by exact amount
-(in cents, no floats) within a 3-day window, and sends everything that
-does not match to human review instead of guessing. All data here is
-fictional. Inspired by a real automation that processed 30 bank
-statements in 5 minutes instead of 3 hours.
-
-## Próximos passos possíveis
-
-- Ler OFX/CNAB além de CSV
-- Sugerir pares prováveis (valor igual, data fora da janela) marcados
-  como "sugestão", nunca conciliados automaticamente
-- Exportar pendências para planilha de revisão
+- Read OFX and CNAB (Brazilian bank format) as well as CSV
+- Suggest likely pairs (same amount, date outside the window), marked as
+  suggestions and never matched automatically
+- Export the review list to a spreadsheet
 
 ---
 
-João Guilherme Lima Moura · Engenho — automação de processos financeiros
-com IA, Python e dados, com controles e revisão humana.
-Portfólio: https://engenhoestrategia.netlify.app
+João Guilherme Lima Moura · Engenho. Financial process automation with AI,
+Python and data, with controls and human review.
+Portfolio (in Portuguese): https://engenhoestrategia.netlify.app
