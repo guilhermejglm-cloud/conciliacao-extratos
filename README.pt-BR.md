@@ -2,7 +2,7 @@
 
 [English](README.md) · **Português**
 
-[![testes](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml/badge.svg)](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml)
+[![testes](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/tests.yml/badge.svg)](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/tests.yml)
 
 Confere o extrato do banco com os lançamentos da empresa e separa o que
 casou do que precisa de revisão humana. Demonstração em Python, com dados
@@ -39,27 +39,27 @@ mostrar a lógica e os controles:
 Requer Python 3.10+. Sem dependências externas.
 
 ```bash
-python conciliacao.py
+python reconcile.py
 ```
 
-Saída com os dados fictícios de `dados/`:
+O código e as mensagens estão em inglês. Saída com os dados fictícios de `data/`:
 
 ```text
-Conciliados: 5
-Pendentes no extrato (revisar): 2
-Pendentes internos (revisar): 1
+Matched: 5
+Unmatched in the statement (review): 2
+Unmatched in the records (review): 1
 
-EXTRATO  2026-12-10     R$ 975,25  TED RECEBIDA CLIENTE C
-EXTRATO  2026-12-12    -R$ 600,00  PIX ENVIADO FREELANCER
-INTERNO  2026-12-15   R$ 1.800,00  Recebimento Cliente D (ainda nao caiu)
+STATEMENT  2026-12-10     R$ 975,25  WIRE RECEIVED CLIENT C
+STATEMENT  2026-12-12    -R$ 600,00  PIX SENT FREELANCER
+RECORD     2026-12-15   R$ 1.800,00  Payment from Client D (not received yet)
 ```
 
 Para usar seus arquivos, siga o formato dos exemplos: colunas
-`data,descricao,valor`, separadas por vírgula, com data `AAAA-MM-DD`. O valor
+`date,description,amount`, separadas por vírgula, com data `AAAA-MM-DD`. O valor
 pode ser `1500.00` ou, entre aspas por causa da vírgula, `"1.500,00"`.
 
 ```bash
-python conciliacao.py meu_extrato.csv meus_lancamentos.csv
+python reconcile.py meu_extrato.csv meus_lancamentos.csv
 ```
 
 ## Testes
@@ -71,8 +71,8 @@ python -m unittest discover tests
 ## Arquitetura
 
 ```text
-conciliacao.py            o programa
-dados/                    exemplos fictícios
+reconcile.py              o programa
+data/                     exemplos fictícios
 tests/                    testes automatizados
 docs/                     imagens das páginas
 .github/workflows/        roda os testes a cada envio
@@ -82,11 +82,11 @@ O programa é um arquivo só, de propósito — fácil de ler, explicar e altera
 
 | Função | O que faz |
 | --- | --- |
-| `ler_csv` | Lê o CSV, confere as colunas e aponta a linha com erro |
-| `para_centavos` | Converte `1.500,00` / `1500.00` para centavos inteiros e recusa o resto |
-| `conciliar` | Aplica a regra de casamento e separa pendências |
-| `formatar_valor` | Escreve centavos como `R$ 1.500,00` |
-| `relatorio` | Monta o resumo para revisão humana |
+| `read_csv` | Lê o CSV, confere as colunas e aponta a linha com erro |
+| `to_cents` | Converte `1.500,00` / `1500.00` para centavos inteiros e recusa o resto |
+| `reconcile` | Aplica a regra de casamento e separa pendências |
+| `format_amount` | Escreve centavos como `R$ 1.500,00` |
+| `build_report` | Monta o resumo para revisão humana |
 | `main` | Liga leitura, conciliação e relatório |
 
 ## Próximos passos possíveis

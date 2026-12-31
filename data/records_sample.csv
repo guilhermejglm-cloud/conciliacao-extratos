@@ -1,0 +1,7 @@
+date,description,amount
+2026-12-01,Payment from Client A,1500.00
+2026-12-02,Business account fee,-35.90
+2026-12-04,Payment to Supplier X,-820.50
+2026-12-05,Payment from Client B,2300.00
+2026-12-08,Simples Nacional tax,-412.18
+2026-12-15,Payment from Client D (not received yet),1800.00

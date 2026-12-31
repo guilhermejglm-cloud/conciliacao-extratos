@@ -2,7 +2,7 @@
 
 **English** · [Português](README.pt-BR.md)
 
-[![tests](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml/badge.svg)](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml)
+[![tests](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/tests.yml/badge.svg)](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/tests.yml)
 
 Checks a bank statement against a company's own records and separates what
 matched from what a person needs to review. Python demo with fictional data.
@@ -34,31 +34,30 @@ the controls:
 Needs Python 3.10+ and nothing else.
 
 ```bash
-python conciliacao.py
+python reconcile.py
 ```
 
-The program was built for Brazilian users, so its output, code names and sample
-files are in Portuguese. With the data in `dados/` it prints:
+With the data in `data/` it prints:
 
 ```text
-Conciliados: 5
-Pendentes no extrato (revisar): 2
-Pendentes internos (revisar): 1
+Matched: 5
+Unmatched in the statement (review): 2
+Unmatched in the records (review): 1
 
-EXTRATO  2026-12-10     R$ 975,25  TED RECEBIDA CLIENTE C
-EXTRATO  2026-12-12    -R$ 600,00  PIX ENVIADO FREELANCER
-INTERNO  2026-12-15   R$ 1.800,00  Recebimento Cliente D (ainda nao caiu)
+STATEMENT  2026-12-10     R$ 975,25  WIRE RECEIVED CLIENT C
+STATEMENT  2026-12-12    -R$ 600,00  PIX SENT FREELANCER
+RECORD     2026-12-15   R$ 1.800,00  Payment from Client D (not received yet)
 ```
 
-In English: 5 pairs matched, 2 statement lines (`EXTRATO`) and 1 company record
-(`INTERNO`) still need review.
+Five pairs matched. Two statement lines and one company record still need
+review. Amounts appear in Brazilian format (`R$ 1.800,00` is 1,800 reais), and
+PIX is Brazil's instant payment system.
 
-To use your own files, keep the header `data,descricao,valor` (date,
-description, amount), separated by commas, with dates as `YYYY-MM-DD`. Amounts
-can be `1500.00` or, in quotes because of the comma, `"1.500,00"`.
+To use your own files, keep the header `date,description,amount`, separated
+by commas, with dates as `YYYY-MM-DD`. Amounts can be `1500.00` or, in quotes because of the comma, `"1.500,00"`.
 
 ```bash
-python conciliacao.py my_statement.csv my_records.csv
+python reconcile.py my_statement.csv my_records.csv
 ```
 
 ## Tests
@@ -70,8 +69,8 @@ python -m unittest discover tests
 ## Structure
 
 ```text
-conciliacao.py            the program
-dados/                    fictional samples
+reconcile.py              the program
+data/                     fictional samples
 tests/                    automated tests
 docs/                     images for these pages
 .github/workflows/        runs the tests at every push
@@ -81,11 +80,11 @@ The program is a single file on purpose: easy to read, explain and change.
 
 | Function | What it does |
 | --- | --- |
-| `ler_csv` | Reads the CSV, checks the columns and points to the line with an error |
-| `para_centavos` | Turns `1.500,00` or `1500.00` into whole cents and refuses anything else |
-| `conciliar` | Applies the matching rule and separates the leftovers |
-| `formatar_valor` | Writes cents as `R$ 1.500,00` |
-| `relatorio` | Builds the summary for human review |
+| `read_csv` | Reads the CSV, checks the columns and points to the line with an error |
+| `to_cents` | Turns `1.500,00` or `1500.00` into whole cents and refuses anything else |
+| `reconcile` | Applies the matching rule and separates the leftovers |
+| `format_amount` | Writes cents as `R$ 1.500,00` |
+| `build_report` | Builds the summary for human review |
 | `main` | Connects reading, matching and reporting |
 
 ## Possible next steps

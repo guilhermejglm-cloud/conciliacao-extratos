@@ -2,9 +2,9 @@ __pycache__/
 *.pyc
 .venv/
 
-# Dado real nunca entra no repositório: só os exemplos fictícios de dados/
+# Real data never enters the repository: only the fictional samples in data/
 *.csv
 *.xls
 *.xlsx
 *.ofx
-!dados/*_exemplo.csv
+!data/*_sample.csv
