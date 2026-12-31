@@ -2,16 +2,11 @@
 
 [![testes](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml/badge.svg)](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml)
 
-Demonstração em Python de conciliação bancária: cruza o extrato do banco
-com os lançamentos internos da empresa e separa o que casou do que precisa
-de revisão humana.
+Confere o extrato do banco com os lançamentos da empresa e separa o que
+casou do que precisa de revisão humana. Demonstração em Python, com dados
+fictícios.
 
-> **EN summary:** A small, deterministic bank-reconciliation demo in Python.
-> It matches statement lines to internal ledger entries by exact amount
-> (in cents, no floats) within a 3-day window, and sends everything that
-> does not match to human review instead of guessing. All data here is
-> fictional. Inspired by a real automation that processed 30 bank
-> statements in 5 minutes instead of 3 hours.
+![Extrato do banco com 7 linhas e lançamentos da empresa com 6 linhas passam pela regra: mesmo valor em centavos e até 3 dias de diferença. 5 pares batem e 3 linhas vão para revisão.](docs/como-funciona.png)
 
 ## O caso real por trás
 
@@ -77,6 +72,7 @@ python -m unittest discover tests
 conciliacao.py            o programa
 dados/                    exemplos fictícios
 tests/                    testes automatizados
+docs/                     imagem desta página
 .github/workflows/        roda os testes a cada envio
 ```
 
@@ -90,6 +86,15 @@ O programa é um arquivo só, de propósito — fácil de ler, explicar e altera
 | `formatar_valor` | Escreve centavos como `R$ 1.500,00` |
 | `relatorio` | Monta o resumo para revisão humana |
 | `main` | Liga leitura, conciliação e relatório |
+
+## English summary
+
+A small, deterministic bank-reconciliation demo in Python.
+It matches statement lines to internal ledger entries by exact amount
+(in cents, no floats) within a 3-day window, and sends everything that
+does not match to human review instead of guessing. All data here is
+fictional. Inspired by a real automation that processed 30 bank
+statements in 5 minutes instead of 3 hours.
 
 ## Próximos passos possíveis
 
