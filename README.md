@@ -1,6 +1,6 @@
 # Conciliação de extratos com controles
 
-[![testes](https://github.com/guilhermejglm-cloud/Concilia-o_extratos/actions/workflows/testes.yml/badge.svg)](https://github.com/guilhermejglm-cloud/Concilia-o_extratos/actions/workflows/testes.yml)
+[![testes](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml/badge.svg)](https://github.com/guilhermejglm-cloud/conciliacao-extratos/actions/workflows/testes.yml)
 
 Demonstração em Python de conciliação bancária: cruza o extrato do banco
 com os lançamentos internos da empresa e separa o que casou do que precisa
